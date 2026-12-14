@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gpt-auto-editorial-relay:article-package:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_id",
+    "source_language",
+    "article_type",
+    "primary_topic",
+    "secondary_topics",
+    "cover",
+    "editions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{1,160}$"
+    },
+    "article_type": {
+      "enum": [
+        "interview",
+        "analysis",
+        "news"
+      ]
+    },
+    "primary_topic": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+    },
+    "secondary_topics": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,79}$"
+      }
+    },
+    "cover": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sha256"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "editions": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 30,
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8})*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/edition"
+      }
+    },
+    "source_language": {
+      "type": "string",
+      "pattern": "^[a-z]{2,3}(-[a-z0-9]{2,8})*$"
+    }
+  },
+  "$defs": {
+    "edition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "perex",
+        "body",
+        "hashtags",
+        "keywords",
+        "sources",
+        "alt_text",
+        "illustration_caption"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 220
+        },
+        "perex": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300000
+        },
+        "hashtags": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^#[^\\s#]+$"
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 320
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "alt_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "illustration_caption": {
+          "type": "string",
+          "maxLength": 1000
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "url",
+        "verification"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "url": {
+          "type": [
+            "null",
+            "string"
+          ],
+          "pattern": "^https?://",
+          "maxLength": 500
+        },
+        "verification": {
+          "enum": [
+            "provided",
+            "unverified",
+            "no_external_sources"
+          ]
+        }
+      }
+    }
+  }
+}
